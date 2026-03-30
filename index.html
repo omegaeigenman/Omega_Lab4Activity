@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full-Stack App (Student Build)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="not-authenticated">
+
+    <!-- ══════════════════════════════════════
+     NAVIGATION
+══════════════════════════════════════ -->
+    <nav>
+        <a class="nav-brand" href="#/">Full-Stack App (Lance Eigenman Omega)</a>
+
+        <div class="nav-links">
+            <!-- Logged-out links -->
+            <a class="nav-btn role-logged-out" href="#/login">Login</a>
+            <a class="nav-btn primary role-logged-out" href="#/register">Register</a>
+
+            <!-- Logged-in dropdown -->
+            <div class="dropdown role-logged-in">
+                <button class="nav-btn" id="nav-dropdown-btn">
+                    <span id="nav-username">User</span>
+                    <span style="font-size:0.7rem">▾</span>
+                </button>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="#/profile">👤 Profile</a>
+                    <a class="dropdown-item role-admin" href="#/employees">👥 Employees</a>
+                    <a class="dropdown-item role-admin" href="#/accounts">🔑 Accounts</a>
+                    <a class="dropdown-item role-admin" href="#/departments">🏢 Departments</a>
+                    <a class="dropdown-item" href="#/requests">📋 My Requests</a>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item danger" onclick="logout()">⏻ Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+    <main>
+
+        <!-- ── Home ── -->
+        <section class="page active" id="page-home">
+            <div class="hero">
+                <h1>Welcome to<br><em>Full-Stack App</em></h1>
+                <p>A static SPA prototype before backend integration. Simulates real auth, roles, and CRUD — entirely in
+                    the browser.</p>
+                <ul class="hero-features">
+                    <li>Email registration + fake verification</li>
+                    <li>Login with JWT-like token simulation</li>
+                    <li>Role-based UI (Admin / User)</li>
+                    <li>CRUD for Employees, Departments, Requests</li>
+                </ul>
+                <div class="alert alert-warning" style="max-width:520px">
+                    ⚠️ <strong>Note:</strong> All data is stored in <code>localStorage</code>. Refresh to reset is
+                    <em>not</em> true — data persists until you clear storage.
+                </div>
+                <br>
+                <a class="btn btn-primary" href="#/register">Get Started →</a>
+                &nbsp;
+                <a class="btn btn-secondary" href="#/login">Log In</a>
+            </div>
+        </section>
+
+        <!-- ── Register ── -->
+        <section class="page" id="page-register">
+            <div class="auth-wrap">
+                <div class="auth-title">Register Account</div>
+                <form id="register-form" novalidate>
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input id="reg-firstname" class="form-control" type="text" placeholder="Jane">
+                        <div class="form-error" id="err-reg-firstname"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input id="reg-lastname" class="form-control" type="text" placeholder="Doe">
+                        <div class="form-error" id="err-reg-lastname"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input id="reg-email" class="form-control" type="email" placeholder="jane@example.com">
+                        <div class="form-error" id="err-reg-email"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input id="reg-password" class="form-control" type="password" placeholder="Min 6 characters">
+                        <div class="form-error" id="err-reg-password"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Sign Up</button>
+                        <a class="btn btn-secondary" href="#/">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ── Verify Email ── -->
+        <section class="page" id="page-verify">
+            <div class="auth-wrap">
+                <div class="verify-icon">📬</div>
+                <div class="auth-title">Verify Your Email</div>
+                <div class="alert alert-success">
+                    ✅ A verification link has been sent to <strong id="verify-email-addr"></strong>.
+                </div>
+                <p style="color:var(--muted);margin-bottom:20px;font-size:0.9rem">For demo purposes, click below to
+                    simulate verification:</p>
+                <div class="form-actions">
+                    <button id="btn-simulate-verify" class="btn btn-success">✅ Simulate Email Verification</button>
+                    <a class="btn btn-secondary" href="#/login">Go to Login</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Login ── -->
+        <section class="page" id="page-login">
+            <div class="auth-wrap">
+                <div id="login-verified-alert" class="alert alert-success" style="display:none">
+                    ✅ Email verified! You may now log in.
+                </div>
+                <div class="auth-title">Login</div>
+                <form id="login-form" novalidate>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input id="login-email" class="form-control" type="email" placeholder="you@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input id="login-password" class="form-control" type="password" placeholder="Your password">
+                        <div class="form-error" id="err-login"></div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Login</button>
+                        <a class="btn btn-secondary" href="#/">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="page" id="page-profile">
+            <div class="card" style="max-width:480px; margin: 40px auto; text-align:center;">
+                <h1 style="text-align:left; font-size: 1.4rem; font-weight: 800; color: #4f8cff; margin-bottom: 24px;">
+                    My Profile</h1>
+                <div style="display:flex; flex-direction:column; align-items:center; margin-bottom: 24px;">
+                    <div class="profile-avatar" id="profile-avatar">??</div>
+                    <div class="profile-name" id="profile-name">—</div>
+                    <div class="badge badge-info" id="profile-badge-role"
+                        style="background:#4f8cff; color:#fff; border-radius:20px; padding:4px 12px;">—</div>
+                </div>
+
+                <div class="profile-meta"
+                    style="text-align:left; background: var(--surface2); padding: 20px; border-radius: 8px; font-size: 0.9rem;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom: 12px;">
+                        <strong>Email:</strong> <span id="profile-email">—</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom: 12px;">
+                        <strong>Role:</strong> <span id="profile-role">—</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;"><strong>Account Status:</strong> <span
+                            style="color:var(--success); font-weight:600;">✓ Verified</span></div>
+                </div>
+                <br>
+                <div style="display:flex; gap: 10px; justify-content:center;">
+                    <button class="btn btn-primary" id="btn-edit-profile">✏️ Edit Profile</button>
+                    <button class="btn btn-secondary" id="btn-change-password">🔒 Change Password</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Employees (Admin) ── -->
+        <section class="page" id="page-employees">
+            <div class="page-header">
+                <h1 class="page-title">Employees</h1>
+                <button class="btn btn-success" id="btn-add-employee">+ Add Employee</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th>Department</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employees-tbody">
+                        <tr>
+                            <td colspan="5" class="table-empty">No employees.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="sub-panel" id="emp-form-panel" style="display:none">
+                <h3 id="emp-form-title">Add Employee</h3>
+                <form id="employee-form" novalidate>
+                    <div class="form-group">
+                        <label class="form-label">Employee ID</label>
+                        <input id="emp-id" class="form-control" type="text" placeholder="EMP-001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">User Email (must match existing account)</label>
+                        <input id="emp-email" class="form-control" type="email" placeholder="user@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Position</label>
+                        <input id="emp-position" class="form-control" type="text" placeholder="Software Engineer">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select id="emp-dept" class="form-control"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Hire Date</label>
+                        <input id="emp-hire" class="form-control" type="date">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Save</button>
+                        <button class="btn btn-secondary" type="button" id="btn-cancel-emp">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ── Departments (Admin) ── -->
+        <section class="page" id="page-departments">
+            <div class="page-header">
+                <h1 class="page-title">Departments</h1>
+                <button class="btn btn-success" id="btn-add-dept">+ Add Department</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="depts-tbody">
+                        <tr>
+                            <td colspan="3" class="table-empty">No departments.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="sub-panel" id="dept-form-panel" style="display:none">
+                <h3 id="dept-form-title">Add Department</h3>
+                <form id="dept-form" novalidate>
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input id="dept-name" class="form-control" type="text" placeholder="e.g. Engineering">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <input id="dept-desc" class="form-control" type="text" placeholder="Short description">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Save</button>
+                        <button class="btn btn-secondary" type="button" id="btn-cancel-dept">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ── Accounts (Admin) ── -->
+        <section class="page" id="page-accounts">
+            <div class="page-header">
+                <h1 class="page-title">Accounts</h1>
+                <button class="btn btn-success" id="btn-add-account">+ Add Account</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Verified</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accounts-tbody">
+                        <tr>
+                            <td colspan="5" class="table-empty">No accounts.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="sub-panel" id="acc-form-panel" style="display:none">
+                <h3 id="account-form-title">Add Account</h3>
+                <form id="account-form" novalidate>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input id="acc-firstname" class="form-control" type="text">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input id="acc-lastname" class="form-control" type="text">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input id="acc-email" class="form-control" type="email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input id="acc-password" class="form-control" type="password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <select id="acc-role" class="form-control">
+                            <option value="User">User</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group form-check">
+                        <input id="acc-verified" type="checkbox">
+                        <label for="acc-verified" style="font-size:0.88rem;cursor:pointer">Mark as Verified</label>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Save</button>
+                        <button class="btn btn-secondary" type="button" id="btn-cancel-account">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ── Requests ── -->
+        <section class="page" id="page-requests">
+            <div class="page-header">
+                <h1 class="page-title">My Requests</h1>
+                <button class="btn btn-success" id="btn-new-request">+ New Request</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Items</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requests-tbody">
+                        <tr>
+                            <td colspan="4" class="table-empty">No requests yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ══════════════════════════════════════
+     REQUEST MODAL
+══════════════════════════════════════ -->
+    <div class="modal-overlay" id="request-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">New Request</span>
+                <button class="modal-close" id="btn-close-req-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="request-form" novalidate>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select id="req-type" class="form-control">
+                            <option>Equipment</option>
+                            <option>Leave</option>
+                            <option>Resources</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Items</label>
+                        <div id="request-items"></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit" style="width:100%">Submit Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+     TOAST CONTAINER
+══════════════════════════════════════ -->
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
